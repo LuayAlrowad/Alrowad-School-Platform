@@ -1,6 +1,8 @@
 import { useRef } from "react";
 import QRCode from "react-qr-code";
 import { useReactToPrint } from "react-to-print";
+import logo from "../../assets/logo.png.png";
+import studentAvatar from "../../assets/8.png";
 export default function StudentCard({ student }) {
    const cardRef = useRef(null);
 
@@ -10,8 +12,67 @@ const handlePrint = useReactToPrint({
 });
   if (!student) return null;
 
-         
-    return (
+   return (
+  <>
+    <div style={{ textAlign: "center", margin: "15px 0" }}>
+      <button
+        onClick={handlePrint}
+        style={{
+          background: "#E91E63",
+          color: "#fff",
+          border: "none",
+          padding: "12px 26px",
+          borderRadius: "12px",
+          cursor: "pointer",
+          fontWeight: "bold",
+          fontSize: "16px",
+          boxShadow: "0 6px 16px rgba(233,30,99,.25)",
+        }}
+      >
+        🖨️ طباعة البطاقة
+      </button>
+    </div>
+
+    <style>{`
+      @media print {
+html,
+body {
+  margin: 0 !important;
+  padding: 0 !important;
+  height: auto !important;
+  overflow: hidden !important;
+}
+
+.student-card {
+  page-break-after: avoid !important;
+  page-break-before: avoid !important;
+  page-break-inside: avoid !important;
+}
+        @page{
+          size:A4 portrait;
+          margin:8mm;
+        }
+
+        body{
+          margin:0;
+        }
+
+        .student-card{
+          width:360px !important;
+          max-width:360px !important;
+         transform: scale(.80);
+          transform-origin:top center;
+          break-inside:avoid;
+          page-break-inside:avoid;
+          box-shadow:none !important;
+        }
+
+        button{
+          display:none !important;
+        }
+     
+    `}</style>      
+   
   <div
   ref={cardRef}
   className="student-card"
@@ -27,89 +88,37 @@ const handlePrint = useReactToPrint({
         position: "relative",
       }}
     >
-      {/* Header */}
-      <div
-        style={{
-          background: "linear-gradient(135deg,#E91E63,#9C27B0)",
-          color: "#fff",
-          textAlign: "center",
-          padding: "30px",
-        }}
-      >
-        <div
-  style={{
-    fontSize: "42px",
-    marginBottom: "12px",
-  }}
->
-  🎓
-</div>
-        <h2
-          style={{
-            margin: 0,
-            fontSize: "34px",
-fontWeight: "900",
-letterSpacing: "1px",
-textShadow: "0 3px 10px rgba(0,0,0,.30)",
-          }}
-        >
-          ثانوية الرواد الأهلية للبنات
-        </h2>
-<div
-  style={{
-    marginTop: "6px",
-    fontSize: "14px",
-    color: "#FFE4F1",
-    letterSpacing: "1px",
-  }}
->
-  ALROWAD PRIVATE GIRLS HIGH SCHOOL
-</div>
-        <p
-  style={{
-    marginTop: "10px",
-    fontSize: "18px",
-    fontWeight: "600",
-    letterSpacing: "1px",
-    opacity: "0.95",
-  }}
->
-  البطاقة المدرسية الرسمية
-</p>
+    {/* Header */}
 
 <div
-  style={{
-    marginTop: "8px",
-    fontSize: "13px",
-    opacity: "0.85",
-  }}
->
-  العام الدراسي 2026 - 2027
-</div>
-        <div
   style={{
     textAlign: "center",
     marginTop: "15px",
   }}
 >
-  <button
-   onClick={handlePrint}
+  <img
+    src={logo}
+    alt="logo"
     style={{
-      background: "#ffffff",
+      width: "90px",
+      height: "90px",
+      objectFit: "contain",
+      marginBottom: "8px",
+    }}
+  />
+
+  <h2
+    style={{
+      margin: 0,
       color: "#E91E63",
-      border: "2px solid #ffffff",
-      padding: "10px 22px",
-      borderRadius: "12px",
-      cursor: "pointer",
       fontWeight: "bold",
-      fontSize: "15px",
     }}
   >
-    🖨️ طباعة البطاقة
-  </button>
+    ثانوية الرواد الأهلية للبنات
+  </h2>
 </div>
-      </div>
-      <div
+
+<div
   style={{
     height: "4px",
     background: "linear-gradient(90deg,#FFD700,#FFF3B0,#FFD700)",
@@ -124,10 +133,7 @@ textShadow: "0 3px 10px rgba(0,0,0,.30)",
         }}
       >
         <img
-         src={
-  student.image ||
-  "https://via.placeholder.com/170x170.png?text=Student"
-}
+         src={student.image || studentAvatar}
           alt=""
           style={{
  width: "120px",
@@ -285,11 +291,7 @@ gap: "2px",
   }}
 >
   <QRCode
-    value={JSON.stringify({
-      id: student.studentNo,
-      name: student.name,
-      grade: student.grade,
-    })}
+    value={String(student.studentNo || student.id || "")}
     size={55}
   />
 </div>
@@ -345,7 +347,7 @@ gap: "2px",
 </div>
 
       </div>
-
-    </div>
+</div>
+    </>
   );
 }

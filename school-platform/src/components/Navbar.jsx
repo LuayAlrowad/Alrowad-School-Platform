@@ -1,36 +1,48 @@
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 
 export default function Navbar() {
- const [logo, setLogo] = useState("");
-const [schoolName, setSchoolName] = useState("منصة الرواد");
+  const [logo, setLogo] = useState("");
+  const [schoolName, setSchoolName] = useState("منصة الرواد");
 
   useEffect(() => {
-    const savedLogo = localStorage.getItem("schoolLogo");
+    const loadSettings = () => {
+      const savedLogo = localStorage.getItem("schoolLogo");
+      const savedSettings = localStorage.getItem("settings");
 
-    if (savedLogo) {
-      setLogo(savedLogo);
-    }
-    const savedSettings = localStorage.getItem("settings");
+      setLogo(savedLogo || "");
 
-if (savedSettings) {
-  const settings = JSON.parse(savedSettings);
+      if (savedSettings) {
+        try {
+          const settings = JSON.parse(savedSettings);
+          setSchoolName(settings.schoolName || "منصة الرواد");
+        } catch {
+          setSchoolName("منصة الرواد");
+        }
+      } else {
+        setSchoolName("منصة الرواد");
+      }
+    };
 
-  if (settings.schoolName) {
-    setSchoolName(settings.schoolName);
-  }
-}
+    loadSettings();
+    window.addEventListener("focus", loadSettings);
+
+    return () => {
+      window.removeEventListener("focus", loadSettings);
+    };
   }, []);
 
   return (
     <div
       style={{
-        height: "65px",
+        minHeight: "65px",
         background: "#ffffff",
         borderBottom: "1px solid #ddd",
         display: "flex",
         justifyContent: "space-between",
         alignItems: "center",
         padding: "0 20px",
+        gap: "15px",
+        boxShadow: "0 2px 8px rgba(0,0,0,.05)",
       }}
     >
       <div
@@ -38,6 +50,7 @@ if (savedSettings) {
           display: "flex",
           alignItems: "center",
           gap: "10px",
+          minWidth: 0,
         }}
       >
         {logo ? (
@@ -49,6 +62,7 @@ if (savedSettings) {
               height: "45px",
               borderRadius: "8px",
               objectFit: "cover",
+              flexShrink: 0,
             }}
           />
         ) : (
@@ -59,9 +73,12 @@ if (savedSettings) {
           style={{
             color: "#1e40af",
             margin: 0,
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+            whiteSpace: "nowrap",
           }}
         >
-         {schoolName}
+          {schoolName}
         </h2>
       </div>
 
@@ -70,9 +87,10 @@ if (savedSettings) {
           display: "flex",
           gap: "15px",
           alignItems: "center",
+          whiteSpace: "nowrap",
         }}
       >
-        <span>🔔</span>
+        <span title="الإشعارات">🔔</span>
         <span>👤 الإدارة</span>
       </div>
     </div>

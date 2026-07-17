@@ -1,9 +1,19 @@
+import { useEffect, useState } from "react";
+
 export default function StudentStats({
   totalStudents = 0,
   paidStudents = 0,
   remainingStudents = 0,
   gradesCount = 0,
 }) {
+  const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
+
+  useEffect(() => {
+    const handleResize = () => setIsMobile(window.innerWidth <= 768);
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
   const cards = [
     {
       title: "عدد الطالبات",
@@ -35,9 +45,9 @@ export default function StudentStats({
     <div
       style={{
         display: "grid",
-        gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))",
-        gap: "20px",
-        marginBottom: "25px",
+        gridTemplateColumns: isMobile ? "repeat(2, minmax(0, 1fr))" : "repeat(auto-fit,minmax(220px,1fr))",
+        gap: isMobile ? "10px" : "20px",
+        marginBottom: isMobile ? "15px" : "25px",
       }}
     >
       {cards.map((card, index) => (
@@ -45,16 +55,16 @@ export default function StudentStats({
           key={index}
           style={{
             background: "#fff",
-            borderRadius: "18px",
-            padding: "20px",
+            borderRadius: isMobile ? "14px" : "18px",
+            padding: isMobile ? "12px" : "20px",
             boxShadow: "0 5px 15px rgba(0,0,0,.08)",
             borderTop: `5px solid ${card.color}`,
           }}
         >
           <div
             style={{
-              fontSize: "40px",
-              marginBottom: "10px",
+              fontSize: isMobile ? "28px" : "40px",
+              marginBottom: isMobile ? "5px" : "10px",
             }}
           >
             {card.icon}
@@ -63,7 +73,7 @@ export default function StudentStats({
           <div
             style={{
               color: "#777",
-              fontSize: "15px",
+              fontSize: isMobile ? "12px" : "15px",
             }}
           >
             {card.title}
@@ -71,9 +81,9 @@ export default function StudentStats({
 
           <h2
             style={{
-              margin: "10px 0 0",
+              margin: isMobile ? "5px 0 0" : "10px 0 0",
               color: card.color,
-              fontSize: "32px",
+              fontSize: isMobile ? "22px" : "32px",
             }}
           >
             {card.value}

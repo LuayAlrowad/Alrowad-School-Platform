@@ -1,6 +1,13 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 export default function Students() {
+  const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
+
+  useEffect(() => {
+    const handleResize = () => setIsMobile(window.innerWidth <= 768);
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
   const [students, setStudents] = useState([]);
   const [name, setName] = useState("");
   const [stage, setStage] = useState("");
@@ -54,12 +61,13 @@ const [section, setSection] = useState("");
   }
 
   return (
-    <div style={{ padding: "25px" }}>
-      <h1>👩‍🎓 إدارة الطالبات</h1>
+    <div dir="rtl" style={{ padding: isMobile ? "12px" : "25px", width: "100%", boxSizing: "border-box", overflowX: "hidden" }}>
+      <h1 style={{ fontSize: isMobile ? "24px" : undefined, margin: isMobile ? "8px 0 16px" : undefined }}>👩‍🎓 إدارة الطالبات</h1>
 
       <div
         style={{
-          display: "flex",
+          display: isMobile ? "grid" : "flex",
+          gridTemplateColumns: isMobile ? "1fr" : undefined,
           gap: "10px",
           flexWrap: "wrap",
           marginBottom: "20px",
@@ -70,7 +78,7 @@ const [section, setSection] = useState("");
           placeholder="اسم الطالبة"
           value={name}
           onChange={(e) => setName(e.target.value)}
-          style={{ padding: "10px", width: "220px" }}
+          style={{ padding: "10px", width: isMobile ? "100%" : "220px", boxSizing: "border-box" }}
         />
 
         <select
@@ -79,7 +87,7 @@ const [section, setSection] = useState("");
             setStage(e.target.value);
             setGrade("");
           }}
-          style={{ padding: "10px", width: "170px" }}
+          style={{ padding: "10px", width: isMobile ? "100%" : "170px", boxSizing: "border-box" }}
         >
           <option value="">اختر المرحلة</option>
           <option value="الابتدائية">الابتدائية</option>
@@ -90,7 +98,7 @@ const [section, setSection] = useState("");
         <select
           value={grade}
           onChange={(e) => setGrade(e.target.value)}
-          style={{ padding: "10px", width: "200px" }}
+          style={{ padding: "10px", width: isMobile ? "100%" : "200px", boxSizing: "border-box" }}
         >
           <option value="">اختر الصف</option>
 
@@ -104,7 +112,7 @@ const [section, setSection] = useState("");
 <select
   value={section}
   onChange={(e) => setSection(e.target.value)}
-  style={{ padding: "10px", width: "150px" }}
+  style={{ padding: "10px", width: isMobile ? "100%" : "150px", boxSizing: "border-box" }}
 >
   <option value="">اختر الشعبة</option>
   <option value="أ">أ</option>
@@ -116,6 +124,7 @@ const [section, setSection] = useState("");
           onClick={addStudent}
           style={{
             padding: "10px 20px",
+            width: isMobile ? "100%" : undefined,
             background: "#2563eb",
             color: "white",
             border: "none",
@@ -127,9 +136,11 @@ const [section, setSection] = useState("");
         </button>
       </div>
 
+      <div style={{ width: "100%", overflowX: "auto", WebkitOverflowScrolling: "touch" }}>
       <table
         style={{
           width: "100%",
+          minWidth: isMobile ? "520px" : undefined,
           borderCollapse: "collapse",
           background: "#fff",
         }}
@@ -158,6 +169,7 @@ const [section, setSection] = useState("");
           ))}
         </tbody>
       </table>
+      </div>
     </div>
   );
 }

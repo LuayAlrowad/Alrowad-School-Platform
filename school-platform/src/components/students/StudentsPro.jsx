@@ -26,18 +26,24 @@ export default function StudentsPro() {
     year: "2026-2027",
   };
 
-  const [students, setStudents] = useState([]);
+  const [students, setStudents] = useState(() => {
+    try {
+      const data = localStorage.getItem("students");
+      return data ? JSON.parse(data) : [];
+    } catch {
+      return [];
+    }
+  });
   const [form, setForm] = useState(emptyStudent);
   const [editing, setEditing] = useState(false);
   const [selectedStudent, setSelectedStudent] = useState(null);
-  console.log(selectedStudent);
   const [search, setSearch] = useState("");
+  const [isMobile, setIsMobile] = useState(() => window.innerWidth <= 768);
 
   useEffect(() => {
-    const data = localStorage.getItem("students");
-    if (data) {
-      setStudents(JSON.parse(data));
-    }
+    const handleResize = () => setIsMobile(window.innerWidth <= 768);
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
   }, []);
 
   useEffect(() => {
@@ -122,7 +128,18 @@ export default function StudentsPro() {
     ...new Set(students.map((s) => s.grade)),
   ].filter(Boolean).length;
     return (
-    <div style={{ padding: 20 }}>
+    <div
+      id="students-scroll-container"
+      style={{
+        padding: isMobile ? "8px" : 20,
+        height: isMobile ? "calc(100vh - 58px)" : "auto",
+        overflowY: isMobile ? "auto" : "visible",
+        overflowX: "hidden",
+        WebkitOverflowScrolling: "touch",
+        boxSizing: "border-box",
+        scrollBehavior: "smooth",
+      }}
+    >
       <StudentHeader />
 
       <StudentStats
@@ -142,7 +159,6 @@ export default function StudentsPro() {
           setForm(emptyStudent);
           setEditing(false);
         }}
-        onExport={() => alert("سيتم إضافة التصدير قريبًا")}
         onPrint={() => window.print()}
       />
 

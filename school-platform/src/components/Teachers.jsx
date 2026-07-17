@@ -1,11 +1,6 @@
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 
-export default function Teachers() {
-  const [teachers, setTeachers] = useState([]);
-  const [search, setSearch] = useState("");
-  const [editingId, setEditingId] = useState(null);
-
-  const [form, setForm] = useState({
+const emptyTeacher = {
   name: "",
   subject: "",
   specialty: "",
@@ -13,45 +8,53 @@ export default function Teachers() {
   email: "",
   salary: "",
   hireDate: "",
-});
+};
 
-  useEffect(() => {
-    const savedTeachers = localStorage.getItem("teachers");
-    if (savedTeachers) {
-      setTeachers(JSON.parse(savedTeachers));
-    }
-  }, []);
+const loadTeachers = () => {
+  try {
+    return JSON.parse(localStorage.getItem("teachers")) || [];
+  } catch {
+    return [];
+  }
+};
+
+export default function Teachers() {
+  const [teachers, setTeachers] = useState(loadTeachers);
+  const [search, setSearch] = useState("");
+  const [editingId, setEditingId] = useState(null);
+  const [form, setForm] = useState(emptyTeacher);
 
   useEffect(() => {
     localStorage.setItem("teachers", JSON.stringify(teachers));
   }, [teachers]);
 
   const handleChange = (e) => {
-    setForm({
-      ...form,
-      [e.target.name]: e.target.value,
-    });
+    const { name, value } = e.target;
+
+    setForm((current) => ({
+      ...current,
+      [name]: value,
+    }));
   };
 
-  const addTeacher = () => {
-    if (!form.name || !form.subject || !form.phone) {
-      alert("املأ جميع الحقول");
+  const saveTeacher = () => {
+    if (!form.name.trim() || !form.subject.trim() || !form.phone.trim()) {
+      alert("أدخل اسم المدرسة والمادة ورقم الهاتف");
       return;
     }
 
     if (editingId !== null) {
-      setTeachers(
-        filteredTeachers.map((teacher) =>
+      setTeachers((current) =>
+        current.map((teacher) =>
           teacher.id === editingId
             ? { ...teacher, ...form }
             : teacher
         )
       );
-
       setEditingId(null);
     } else {
-      setTeachers([
-        ...teachers,
+      setTeachers((current) => [
+        ...current,
         {
           id: Date.now(),
           ...form,
@@ -59,183 +62,272 @@ export default function Teachers() {
       ]);
     }
 
+    setForm(emptyTeacher);
+  };
+
+  const editTeacher = (teacher) => {
     setForm({
-  name: "",
-  subject: "",
-  specialty: "",
-  phone: "",
-  email: "",
-  salary: "",
-  hireDate: "",
-});
+      name: teacher.name || "",
+      subject: teacher.subject || "",
+      specialty: teacher.specialty || "",
+      phone: teacher.phone || "",
+      email: teacher.email || "",
+      salary: teacher.salary || "",
+      hireDate: teacher.hireDate || "",
+    });
+
+    setEditingId(teacher.id);
   };
-    const deleteTeacher = (id) => {
-    setTeachers(teachers.filter((teacher) => teacher.id !== id));
+
+  const cancelEdit = () => {
+    setEditingId(null);
+    setForm(emptyTeacher);
   };
-const filteredTeachers = teachers.filter((teacher) =>
-  teacher.name.toLowerCase().includes(search.toLowerCase())
-);
+
+  const deleteTeacher = (id) => {
+    if (!window.confirm("حذف بيانات المدرسة؟")) return;
+
+    setTeachers((current) =>
+      current.filter((teacher) => teacher.id !== id)
+    );
+
+    if (editingId === id) {
+      cancelEdit();
+    }
+  };
+
+  const normalizedSearch = search.trim().toLowerCase();
+
+  const filteredTeachers = teachers.filter((teacher) =>
+    [
+      teacher.name,
+      teacher.subject,
+      teacher.specialty,
+      teacher.phone,
+      teacher.email,
+    ].some((value) =>
+      String(value || "").toLowerCase().includes(normalizedSearch)
+    )
+  );
+
   return (
     <div style={{ padding: "20px" }}>
       <h2>👩‍🏫 إدارة المدرسات</h2>
-<input
-  type="text"
-  placeholder="🔍 البحث عن مدرسة..."
-  value={search}
-  onChange={(e) => setSearch(e.target.value)}
-  style={{
-    width: "100%",
-    padding: "10px",
-    marginBottom: "15px",
-  }}
-/>
-      <input
-        type="text"
-        name="name"
-        placeholder="اسم المدرسة"
-        value={form.name}
-        onChange={handleChange}
-      />
 
-      <input
-        type="text"
-        name="subject"
-        placeholder="المادة"
-        value={form.subject}
-        onChange={handleChange}
-        style={{ marginLeft: "10px" }}
-      />
-
-      <input
-        type="text"
-        name="phone"
-        placeholder="رقم الهاتف"
-        value={form.phone}
-        onChange={handleChange}
-        style={{ marginLeft: "10px" }}
-      />
-     <input
-  name="specialty"
-  placeholder="الاختصاص"
-  value={form.specialty}
-  onChange={handleChange}
-/>
-
-<input
-  name="email"
-  placeholder="البريد الإلكتروني"
-  value={form.email}
-  onChange={handleChange}
-/>
-
-<input
-  name="salary"
-  type="number"
-  placeholder="الراتب"
-  value={form.salary}
-  onChange={handleChange}
-/>
-
-<input
-  name="hireDate"
-  type="date"
-  value={form.hireDate}
-  onChange={handleChange}
-/> 
-
-      <button
-  onClick={addTeacher}
-  style={{
-    marginLeft: "10px",
-    padding: "10px 20px",
-    backgroundColor: editingId !== null ? "#f59e0b" : "#16a34a",
-    color: "white",
-    border: "none",
-    borderRadius: "8px",
-    cursor: "pointer",
-  }}
->
-  {editingId !== null ? "💾 حفظ التعديل" : "➕ إضافة"}
-</button>
-
-      <hr style={{ margin: "30px 0" }} />
-      
-<input
-  type="text"
-  placeholder="🔍 البحث عن مدرسة..."
-  value={search}
-  onChange={(e) => setSearch(e.target.value)}
-  style={{
-    marginBottom: "20px",
-    width: "300px",
-    padding: "8px",
-  }}
-/>
-      <table
-        border="1"
-        cellPadding="10"
+      <div
         style={{
-          width: "100%",
-          borderCollapse: "collapse",
-          textAlign: "center",
+          background: "#fff",
+          padding: "20px",
+          borderRadius: "12px",
+          boxShadow: "0 2px 10px rgba(0,0,0,.08)",
+          marginBottom: "25px",
         }}
       >
-        <thead>
-          <tr>
-            <th>الاسم</th>
-<th>المادة</th>
-<th>الاختصاص</th>
-<th>الهاتف</th>
-<th>البريد</th>
-<th>الراتب</th>
-<th>تاريخ التعيين</th>
-<th>إجراء</th>
-          </tr>
-        </thead>
-<tbody>
-  {teachers
-  .filter(
-    (teacher) =>
-      teacher.name.includes(search) ||
-      teacher.subject.includes(search) ||
-      teacher.phone.includes(search)
-  )
-  .map((teacher, index) => (
-    <tr key={teacher.id}>
-       
-      <td>{teacher.name}</td>
-<td>{teacher.subject}</td>
-<td>{teacher.specialty}</td>
-<td>{teacher.phone}</td>
-<td>{teacher.email}</td>
-<td>{teacher.salary}</td>
-<td>{teacher.hireDate}</td>
-
-      <td>
-        <button
-          onClick={() => {
-            setForm({
-              name: teacher.name,
-              subject: teacher.subject,
-              phone: teacher.phone,
-            });
-            setEditingId(teacher.id);
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns:
+              "repeat(auto-fit, minmax(220px, 1fr))",
+            gap: "12px",
           }}
         >
-          تعديل
-        </button>
+          <TeacherInput
+            name="name"
+            placeholder="اسم المدرسة"
+            value={form.name}
+            onChange={handleChange}
+          />
 
-        <button
-          onClick={() => deleteTeacher(teacher.id)}
-          style={{ marginRight: "10px" }}
+          <TeacherInput
+            name="subject"
+            placeholder="المادة"
+            value={form.subject}
+            onChange={handleChange}
+          />
+
+          <TeacherInput
+            name="specialty"
+            placeholder="الاختصاص"
+            value={form.specialty}
+            onChange={handleChange}
+          />
+
+          <TeacherInput
+            name="phone"
+            placeholder="رقم الهاتف"
+            value={form.phone}
+            onChange={handleChange}
+          />
+
+          <TeacherInput
+            type="email"
+            name="email"
+            placeholder="البريد الإلكتروني"
+            value={form.email}
+            onChange={handleChange}
+          />
+
+          <TeacherInput
+            type="number"
+            name="salary"
+            placeholder="الراتب"
+            value={form.salary}
+            onChange={handleChange}
+          />
+
+          <TeacherInput
+            type="date"
+            name="hireDate"
+            value={form.hireDate}
+            onChange={handleChange}
+          />
+        </div>
+
+        <div
+          style={{
+            display: "flex",
+            gap: "10px",
+            marginTop: "15px",
+            flexWrap: "wrap",
+          }}
         >
-          حذف
-        </button>
-      </td>
-    </tr>
-  ))}
-</tbody>
-      </table>
+          <button
+            onClick={saveTeacher}
+            style={{
+              padding: "10px 20px",
+              backgroundColor:
+                editingId !== null ? "#f59e0b" : "#16a34a",
+              color: "#fff",
+              border: "none",
+              borderRadius: "8px",
+              cursor: "pointer",
+            }}
+          >
+            {editingId !== null ? "💾 حفظ التعديل" : "➕ إضافة"}
+          </button>
+
+          {editingId !== null && (
+            <button
+              onClick={cancelEdit}
+              style={{
+                padding: "10px 20px",
+                backgroundColor: "#64748b",
+                color: "#fff",
+                border: "none",
+                borderRadius: "8px",
+                cursor: "pointer",
+              }}
+            >
+              إلغاء
+            </button>
+          )}
+        </div>
+      </div>
+
+      <input
+        type="text"
+        placeholder="🔍 البحث عن مدرسة..."
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+        style={{
+          width: "100%",
+          boxSizing: "border-box",
+          padding: "10px",
+          marginBottom: "20px",
+          border: "1px solid #cbd5e1",
+          borderRadius: "8px",
+        }}
+      />
+
+      <div style={{ overflowX: "auto" }}>
+        <table
+          style={{
+            width: "100%",
+            minWidth: "950px",
+            borderCollapse: "collapse",
+            textAlign: "center",
+            background: "#fff",
+          }}
+        >
+          <thead>
+            <tr style={{ background: "#E91E63", color: "#fff" }}>
+              <th style={cellStyle}>الاسم</th>
+              <th style={cellStyle}>المادة</th>
+              <th style={cellStyle}>الاختصاص</th>
+              <th style={cellStyle}>الهاتف</th>
+              <th style={cellStyle}>البريد</th>
+              <th style={cellStyle}>الراتب</th>
+              <th style={cellStyle}>تاريخ التعيين</th>
+              <th style={cellStyle}>إجراء</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {filteredTeachers.length === 0 ? (
+              <tr>
+                <td colSpan="8" style={cellStyle}>
+                  لا توجد بيانات مدرسات
+                </td>
+              </tr>
+            ) : (
+              filteredTeachers.map((teacher) => (
+                <tr key={teacher.id}>
+                  <td style={cellStyle}>{teacher.name}</td>
+                  <td style={cellStyle}>{teacher.subject}</td>
+                  <td style={cellStyle}>{teacher.specialty || "-"}</td>
+                  <td style={cellStyle}>{teacher.phone}</td>
+                  <td style={cellStyle}>{teacher.email || "-"}</td>
+                  <td style={cellStyle}>{teacher.salary || "-"}</td>
+                  <td style={cellStyle}>{teacher.hireDate || "-"}</td>
+                  <td style={cellStyle}>
+                    <button onClick={() => editTeacher(teacher)}>
+                      تعديل
+                    </button>
+
+                    <button
+                      onClick={() => deleteTeacher(teacher.id)}
+                      style={{ marginRight: "10px" }}
+                    >
+                      حذف
+                    </button>
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }
+
+function TeacherInput({
+  type = "text",
+  name,
+  placeholder,
+  value,
+  onChange,
+}) {
+  return (
+    <input
+      type={type}
+      name={name}
+      placeholder={placeholder}
+      value={value}
+      onChange={onChange}
+      style={{
+        width: "100%",
+        boxSizing: "border-box",
+        padding: "10px",
+        border: "1px solid #cbd5e1",
+        borderRadius: "8px",
+      }}
+    />
+  );
+}
+
+const cellStyle = {
+  padding: "10px",
+  border: "1px solid #e2e8f0",
+  whiteSpace: "nowrap",
+};

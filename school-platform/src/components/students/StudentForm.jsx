@@ -1,3 +1,5 @@
+import { useEffect, useState } from "react";
+
 export default function StudentForm({
   form,
   editing,
@@ -5,20 +7,36 @@ export default function StudentForm({
   handleSave,
   handleCancel,
 }) {
+  const [isMobile, setIsMobile] = useState(window.innerWidth <= 600);
+
+  useEffect(() => {
+    const handleResize = () => setIsMobile(window.innerWidth <= 600);
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
+  const fieldStyle = {
+    width: "100%",
+    boxSizing: "border-box",
+    minWidth: 0,
+  };
+
   return (
     <div
       style={{
         background: "#fff",
         borderRadius: "18px",
-        padding: "25px",
-        marginBottom: "25px",
+        padding: isMobile ? "14px" : "25px",
+        marginBottom: isMobile ? "14px" : "25px",
         boxShadow: "0 5px 15px rgba(0,0,0,.08)",
       }}
     >
       <h2
         style={{
           color: "#c2185b",
-          marginBottom: "25px",
+          marginBottom: isMobile ? "15px" : "25px",
+          fontSize: isMobile ? "20px" : undefined,
+          textAlign: isMobile ? "center" : "right",
         }}
       >
         {editing ? "✏️ تعديل بيانات الطالبة" : "➕ إضافة طالبة جديدة"}
@@ -27,8 +45,8 @@ export default function StudentForm({
       <div
         style={{
           display: "grid",
-          gridTemplateColumns: "repeat(2,minmax(250px,1fr))",
-          gap: "15px",
+          gridTemplateColumns: isMobile ? "1fr" : "repeat(auto-fit, minmax(250px, 1fr))",
+          gap: isMobile ? "10px" : "15px",
         }}
       >
         <input
@@ -36,6 +54,7 @@ export default function StudentForm({
           placeholder="الرقم المدرسي"
           value={form.studentNo}
           onChange={handleChange}
+          style={fieldStyle}
         />
 
         <input
@@ -43,6 +62,7 @@ export default function StudentForm({
           placeholder="الرقم الامتحاني"
           value={form.examNo}
           onChange={handleChange}
+          style={fieldStyle}
         />
 
         <input
@@ -50,12 +70,14 @@ export default function StudentForm({
           placeholder="اسم الطالبة"
           value={form.name}
           onChange={handleChange}
+          style={fieldStyle}
         />
 
         <select
           name="grade"
           value={form.grade}
           onChange={handleChange}
+          style={fieldStyle}
         >
           <option value="">اختر المرحلة</option>
 
@@ -77,6 +99,7 @@ export default function StudentForm({
           placeholder="الشعبة"
           value={form.section}
           onChange={handleChange}
+          style={fieldStyle}
         />
 
         <input
@@ -84,6 +107,7 @@ export default function StudentForm({
           placeholder="ولي الأمر"
           value={form.parent}
           onChange={handleChange}
+          style={fieldStyle}
         />
 
         <input
@@ -91,13 +115,17 @@ export default function StudentForm({
           placeholder="رقم الهاتف"
           value={form.phone}
           onChange={handleChange}
+          style={fieldStyle}
         />
 
         <input
+          type="number"
+          min="0"
           name="fees"
           placeholder="القسط"
           value={form.fees}
           onChange={handleChange}
+          style={fieldStyle}
         />
 
         <input
@@ -105,19 +133,22 @@ export default function StudentForm({
           placeholder="العام الدراسي"
           value={form.year}
           onChange={handleChange}
+          style={fieldStyle}
         />
 
         <input
+          type="date"
           name="date"
-          placeholder="تاريخ التسجيل"
           value={form.date}
           onChange={handleChange}
+          style={fieldStyle}
         />
 
         <select
           name="status"
           value={form.status}
           onChange={handleChange}
+          style={fieldStyle}
         >
           <option value="مدفوع">مدفوع</option>
           <option value="متبقي">متبقي</option>
@@ -126,6 +157,7 @@ export default function StudentForm({
         <input
   type="file"
   accept="image/*"
+  style={fieldStyle}
   onChange={(e) => {
     const file = e.target.files[0];
     if (!file) return;
@@ -152,6 +184,7 @@ export default function StudentForm({
           onChange={handleChange}
           rows={4}
           style={{
+            ...fieldStyle,
             gridColumn: "1 / -1",
             resize: "vertical",
           }}
@@ -161,12 +194,14 @@ export default function StudentForm({
       <div
         style={{
           display: "flex",
-          justifyContent: "flex-end",
-          gap: "12px",
-          marginTop: "25px",
+          justifyContent: isMobile ? "stretch" : "flex-end",
+          flexDirection: isMobile ? "column-reverse" : "row",
+          gap: isMobile ? "8px" : "12px",
+          marginTop: isMobile ? "15px" : "25px",
         }}
       >
         <button
+          type="button"
           onClick={handleCancel}
           style={{
             background: "#9E9E9E",
@@ -176,12 +211,14 @@ export default function StudentForm({
             borderRadius: "10px",
             cursor: "pointer",
             fontWeight: "bold",
+            width: isMobile ? "100%" : "auto",
           }}
         >
           إلغاء
         </button>
 
         <button
+          type="button"
           onClick={handleSave}
           style={{
             background: "#E91E63",
@@ -191,6 +228,7 @@ export default function StudentForm({
             borderRadius: "10px",
             cursor: "pointer",
             fontWeight: "bold",
+            width: isMobile ? "100%" : "auto",
           }}
         >
           {editing ? "💾 حفظ التعديل" : "➕ إضافة الطالبة"}

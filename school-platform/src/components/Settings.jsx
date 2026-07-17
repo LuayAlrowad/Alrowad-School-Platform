@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import "./Settings.css";
 
 const emptySettings = {
@@ -11,41 +11,65 @@ const emptySettings = {
   managerEmail: "",
 };
 
-export default function Settings() {
-  const [settings, setSettings] = useState(() => {
+const loadSettings = () => {
+  try {
     const saved = localStorage.getItem("settings");
-    return saved ? JSON.parse(saved) : emptySettings;
-  });
+    return saved
+      ? { ...emptySettings, ...JSON.parse(saved) }
+      : emptySettings;
+  } catch {
+    return emptySettings;
+  }
+};
 
-  const [logo, setLogo] = useState(() => {
-    return localStorage.getItem("schoolLogo") || "";
-  });
-
+export default function Settings() {
+  const [settings, setSettings] = useState(loadSettings);
+  const [logo, setLogo] = useState(
+    () => localStorage.getItem("schoolLogo") || ""
+  );
   const [savedMessage, setSavedMessage] = useState(false);
 
-  useEffect(() => {
-    localStorage.setItem("settings", JSON.stringify(settings));
-  }, [settings]);
-
   const handleChange = (e) => {
-    setSettings({
-      ...settings,
-      [e.target.name]: e.target.value,
-    });
+    const { name, value } = e.target;
+
+    setSettings((current) => ({
+      ...current,
+      [name]: value,
+    }));
+
+    setSavedMessage(false);
   };
 
   const handleLogo = (e) => {
-    const file = e.target.files[0];
+    const file = e.target.files?.[0];
     if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      alert("يرجى اختيار ملف صورة فقط");
+      e.target.value = "";
+      return;
+    }
 
     const reader = new FileReader();
 
     reader.onloadend = () => {
-      setLogo(reader.result);
-      localStorage.setItem("schoolLogo", reader.result);
+      const image = String(reader.result || "");
+      setLogo(image);
+      localStorage.setItem("schoolLogo", image);
+      setSavedMessage(false);
     };
 
     reader.readAsDataURL(file);
+  };
+
+  const saveSettings = () => {
+    localStorage.setItem("settings", JSON.stringify(settings));
+    localStorage.setItem("schoolLogo", logo);
+    setSavedMessage(true);
+
+    window.setTimeout(() => {
+      setSavedMessage(false);
+    }, 2000);
   };
 
   return (
@@ -83,85 +107,66 @@ export default function Settings() {
       </div>
 
       <div className="settings-card">
-        
         <h3>🏫 معلومات المدرسة</h3>
-                <br />
 
-        <input
+        <SettingsInput
           type="text"
           name="schoolName"
           placeholder="اسم المدرسة"
           value={settings.schoolName}
           onChange={handleChange}
-          style={{ width: "300px", padding: "8px", marginBottom: "10px" }}
         />
 
-        <br />
-
-        <input
+        <SettingsInput
           type="text"
           name="schoolPhone"
           placeholder="رقم الهاتف"
           value={settings.schoolPhone}
           onChange={handleChange}
-          style={{ width: "300px", padding: "8px", marginBottom: "10px" }}
         />
 
-        <br />
-
-        <input
+        <SettingsInput
           type="email"
           name="schoolEmail"
           placeholder="البريد الإلكتروني"
           value={settings.schoolEmail}
           onChange={handleChange}
-          style={{ width: "300px", padding: "8px", marginBottom: "10px" }}
         />
 
-        <br />
-
-        <input
+        <SettingsInput
           type="text"
           name="schoolAddress"
           placeholder="عنوان المدرسة"
           value={settings.schoolAddress}
           onChange={handleChange}
-          style={{ width: "300px", padding: "8px", marginBottom: "10px" }}
         />
 
         <hr />
 
         <h3>👨‍💼 معلومات المدير</h3>
 
-        <input
+        <SettingsInput
           type="text"
           name="managerName"
           placeholder="اسم المدير"
           value={settings.managerName}
           onChange={handleChange}
-          style={{ width: "300px", padding: "8px", marginBottom: "10px" }}
         />
 
-        <br />
-
-        <input
+        <SettingsInput
           type="text"
           name="managerPhone"
           placeholder="رقم الهاتف"
           value={settings.managerPhone}
           onChange={handleChange}
-          style={{ width: "300px", padding: "8px", marginBottom: "10px" }}
         />
 
-        <br />
-
-        <input
+        <SettingsInput
           type="email"
           name="managerEmail"
           placeholder="البريد الإلكتروني"
           value={settings.managerEmail}
           onChange={handleChange}
-          style={{ width: "300px", padding: "8px", marginBottom: "10px" }}
         />
 
         <div
@@ -171,10 +176,7 @@ export default function Settings() {
           }}
         >
           <button
-            onClick={() => {
-              setSavedMessage(true);
-              setTimeout(() => setSavedMessage(false), 2000);
-            }}
+            onClick={saveSettings}
             style={{
               padding: "10px 20px",
               backgroundColor: "#16a34a",
@@ -203,5 +205,23 @@ export default function Settings() {
         )}
       </div>
     </div>
+  );
+}
+
+function SettingsInput({
+  type,
+  name,
+  placeholder,
+  value,
+  onChange,
+}) {
+  return (
+    <input
+      type={type}
+      name={name}
+      placeholder={placeholder}
+      value={value}
+      onChange={onChange}
+    />
   );
 }

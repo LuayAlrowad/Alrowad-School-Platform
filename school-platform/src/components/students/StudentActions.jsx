@@ -1,6 +1,5 @@
 export default function StudentActions({
   onAdd,
-  onExport,
   onPrint,
 }) {
   return (
@@ -14,6 +13,7 @@ export default function StudentActions({
       }}
     >
       <button
+        type="button"
         onClick={onAdd}
         style={button("#E91E63")}
       >
@@ -21,13 +21,7 @@ export default function StudentActions({
       </button>
 
       <button
-        onClick={onExport}
-        style={button("#3F51B5")}
-      >
-        📄 تصدير Excel
-      </button>
-
-      <button
+        type="button"
         onClick={onPrint}
         style={button("#4CAF50")}
       >

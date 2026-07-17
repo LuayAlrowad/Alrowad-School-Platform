@@ -5,6 +5,7 @@ export default function Dashboard() {
   const [teachers, setTeachers] = useState([]);
   const [payments, setPayments] = useState([]);
   const [schoolName, setSchoolName] = useState("منصة الرواد");
+  const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
   const [time, setTime] = useState(
     new Date().toLocaleTimeString("ar-IQ")
   );
@@ -25,55 +26,71 @@ export default function Dashboard() {
   }
 
   useEffect(() => {
-    setStudents(
-      JSON.parse(localStorage.getItem("students")) || []
-    );
+    const handleResize = () => setIsMobile(window.innerWidth <= 768);
+    window.addEventListener("resize", handleResize);
 
-    setTeachers(
-      JSON.parse(localStorage.getItem("teachers")) || []
-    );
+    const loadData = () => {
+      setStudents(
+        JSON.parse(localStorage.getItem("students")) || []
+      );
 
-    setPayments(
-      JSON.parse(localStorage.getItem("fees")) || []
-    );
+      setTeachers(
+        JSON.parse(localStorage.getItem("teachers")) || []
+      );
 
-    const settings =
-      JSON.parse(localStorage.getItem("settings")) || {};
+      setPayments(
+        JSON.parse(localStorage.getItem("fees")) || []
+      );
 
-    if (settings.schoolName) {
-      setSchoolName(settings.schoolName);
-    }
+      const settings =
+        JSON.parse(localStorage.getItem("settings")) || {};
+
+      setSchoolName(settings.schoolName || "منصة الرواد");
+    };
+
+    loadData();
+    window.addEventListener("focus", loadData);
 
     const timer = setInterval(() => {
       setTime(new Date().toLocaleTimeString("ar-IQ"));
     }, 1000);
 
-    return () => clearInterval(timer);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("focus", loadData);
+      window.removeEventListener("resize", handleResize);
+    };
   }, []);
 
-  const totalPaid = payments.reduce(
-    (sum, p) => sum + Number(p.payment || 0),
+  const totalFees = students.reduce(
+    (sum, student) => sum + Number(student.fees || 0),
     0
   );
-  const totalFees = JSON.parse(localStorage.getItem("students") || "[]")
-  .reduce((sum, s) => sum + Number(s.fees || 0), 0);
 
-const remaining = totalFees - totalPaid;
-    return (
+  const totalPaid = payments.reduce(
+    (sum, payment) => sum + Number(payment.payment || 0),
+    0
+  );
+
+  const remaining = Math.max(0, totalFees - totalPaid);
+
+  return (
     <div
       style={{
-        padding: "25px",
+        padding: isMobile ? "12px 8px" : "25px",
         background: "#f5f7fb",
         minHeight: "100vh",
       }}
     >
-      <h1 style={{ marginBottom: "5px" }}>🏫 لوحة التحكم</h1>
+      <h1 style={{ marginBottom: "5px", fontSize: isMobile ? "22px" : "32px" }}>
+        🏫 لوحة التحكم
+      </h1>
 
       <h3
         style={{
           color: "#2563eb",
           marginTop: 0,
-          marginBottom: "25px",
+          marginBottom: isMobile ? "14px" : "25px",
         }}
       >
         {schoolName}
@@ -82,14 +99,13 @@ const remaining = totalFees - totalPaid;
       <div
         style={{
           background: "#ffffff",
-          padding: "18px",
+          padding: isMobile ? "12px" : "18px",
           borderRadius: "12px",
-          marginBottom: "25px",
-          boxShadow: "0 2px 10px rgba(0,0,0,0.08)",
+          marginBottom: isMobile ? "14px" : "25px",
+          boxShadow: "0 2px 10px rgba(0,0,0,.08)",
         }}
       >
-        <h2>{greeting}، الإدارة</h2>
-
+<h2 style={{ fontSize: isMobile ? "18px" : "24px" }}>{greeting}، الإدارة</h2>
         <p>📅 تاريخ اليوم: {today}</p>
 
         <h3 style={{ color: "#2563eb" }}>
@@ -100,61 +116,70 @@ const remaining = totalFees - totalPaid;
       <div
         style={{
           display: "grid",
-          gridTemplateColumns: "repeat(2,1fr)",
-          gap: "20px",
+          gridTemplateColumns:
+            isMobile ? "1fr" : "repeat(auto-fit, minmax(260px, 1fr))",
+          gap: isMobile ? "10px" : "20px",
         }}
       >
         <Card
           title="🎓 الطالبات"
           value={students.length}
           color="#2563eb"
+          compact={isMobile}
         />
 
         <Card
           title="👩‍🏫 المدرسات"
           value={teachers.length}
           color="#9333ea"
+          compact={isMobile}
         />
 
         <Card
-  title="💰 المدفوع"
-  value={`${totalPaid.toLocaleString()} د.ع`}
-  color="#16a34a"
-/>
-<Card
-  title="💵 المتبقي"
-  value={`${remaining.toLocaleString()} د.ع`}
-  color="#dc2626"
-/>
-<Card
-  title="📋 إجمالي الأقساط"
-  value={`${totalFees.toLocaleString()} د.ع`}
-  color="#0f766e"
-/>
+          title="💰 المدفوع"
+          value={`${totalPaid.toLocaleString()} د.ع`}
+          color="#16a34a"
+          compact={isMobile}
+        />
+
+        <Card
+          title="💵 المتبقي"
+          value={`${remaining.toLocaleString()} د.ع`}
+          color="#dc2626"
+          compact={isMobile}
+        />
+
+        <Card
+          title="📋 إجمالي الأقساط"
+          value={`${totalFees.toLocaleString()} د.ع`}
+          color="#0f766e"
+          compact={isMobile}
+        />
 
         <Card
           title="📅 الدفعات"
           value={payments.length}
           color="#ea580c"
+          compact={isMobile}
         />
       </div>
     </div>
   );
 }
 
-function Card({ title, value, color }) {
+function Card({ title, value, color, compact }) {
   return (
     <div
       style={{
         background: "#ffffff",
         borderLeft: `6px solid ${color}`,
         borderRadius: "12px",
-        padding: "20px",
-        boxShadow: "0 4px 15px rgba(0,0,0,0.10)",
+        padding: compact ? "12px" : "20px",
+        boxShadow: "0 4px 15px rgba(0,0,0,.10)",
       }}
     >
-      <h3>{title}</h3>
-      <h1 style={{ color }}>{value}</h1>
+      <h3 style={{ margin: compact ? "0 0 6px" : undefined, fontSize: compact ? "16px" : undefined }}>{title}</h3>
+      <h1 style={{ color, margin: compact ? 0 : undefined, fontSize: compact ? "24px" : undefined }}>{value}</h1>
     </div>
   );
 }
